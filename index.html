@@ -153,6 +153,8 @@ h1{font-size:22px;font-weight:700;letter-spacing:.01em}
 h2{color:var(--muted)}
 .band{border:0;border-radius:18px;box-shadow:var(--sh1);padding:18px}
 details.imp{border:0;border-radius:16px;box-shadow:var(--sh1)}
+#impBatches{box-shadow:none;border:1px solid var(--line)}
+#impBatches summary{padding:12px 14px}
 input,select,textarea{background:var(--surface-2)!important}
 .chip{background:var(--surface);border-color:transparent;box-shadow:var(--sh1)}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
@@ -435,8 +437,10 @@ code{font-family:var(--f-num);font-size:12px;background:var(--accent-soft);paddi
 
 
   <section class="band" aria-label="資料管理">
-    <h2>已匯入的信用卡資料</h2>
-    <div id="batchList"></div>
+    <details class="imp" id="impBatches">
+      <summary><b>已匯入的信用卡資料</b><span class="st num" id="stBatches"></span></summary>
+      <div class="imp-body"><div id="batchList"></div></div>
+    </details>
     <div class="row">
       <button class="ghost" id="expBtn">匯出備份（JSON）</button>
       <label class="ghost" style="text-align:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px">匯入備份<input type="file" id="impFile" accept=".json,application/json" hidden></label>
@@ -919,6 +923,7 @@ function renderSpend(cr){
 let delAsk=null;
 function renderBatches(R){
   const keys=Object.keys(S.batches).sort((a,b)=>(R.ranges[a]||[""])[0]<(R.ranges[b]||[""])[0]?-1:1);
+  $("stBatches").textContent=keys.length?`${keys.length} 份 · ${S.stmt.length} 筆`:"尚無資料";
   $("batchList").innerHTML=keys.map(k=>{const b=S.batches[k],g=R.ranges[k],n=S.stmt.filter(r=>r.batch===k).length;
     return `<div class="batch"><span><b>${esc(b.card)}</b>　${esc(b.label)}　<span class="num">${g?md(g[0])+"–"+md(g[1]):""} · ${n} 筆</span></span>${delAsk===k?`<span class="confirm"><button class="ghost danger" data-delb="${esc(k)}">確定刪除</button><button class="ghost" data-delno="1">取消</button></span>`:`<button class="ghost" data-askb="${esc(k)}">刪除</button>`}</div>`;}).join("")||`<p class="note">還沒有信用卡資料。</p>`;
 }
